@@ -112,3 +112,11 @@ function stopSound(){if(SND){try{SND.src.stop();SND.o&&SND.o.stop()}catch(e){}SN
 function chime(hi){if(!sndOn||!AC)return;try{const t0=AC.currentTime;(hi?[880,660]:[660,880]).forEach((fq,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=fq;g.gain.setValueAtTime(0,t0+i*.45);g.gain.linearRampToValueAtTime(.16,t0+i*.45+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+i*.45+1.4);o.connect(g).connect(AC.destination);o.start(t0+i*.45);o.stop(t0+i*.45+1.5)})}catch(e){}}
 /* smooth shake: sum of sines */
 const shake=(t,a,f=1)=>[a*(Math.sin(t*2.1*f)*.6+Math.sin(t*5.3*f+1.7)*.3+Math.sin(t*11.7*f+.4)*.1),a*(Math.sin(t*2.7*f+.9)*.6+Math.sin(t*6.1*f+2.2)*.3+Math.sin(t*13.1*f)*.1)];
+
+/* ---------- hotspots (screen-space rects registered while drawing) ---------- */
+let HS=[];
+function hs(c,id,x,y,w,h){const m=c.getTransform(),d=DPR(),x0=(m.a*x+m.c*y+m.e)/d,y0=(m.b*x+m.d*y+m.f)/d,x1=(m.a*(x+w)+m.c*(y+h)+m.e)/d,y1=(m.b*(x+w)+m.d*(y+h)+m.f)/d;HS.push({id,x:Math.min(x0,x1),y:Math.min(y0,y1),w:Math.abs(x1-x0),h:Math.abs(y1-y0)})}
+function hitHS(x,y){for(let i=HS.length-1;i>=0;i--){const q=HS[i];if(x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)return q}return null}
+let ASK=null,sayT=0;
+function ask(who,msg,opts,cb){const a=document.getElementById('ask');if(!a)return;clearTimeout(sayT);ASK={opts,cb};a.innerHTML=`<div class="askc"><small>${esc(who)}</small><p>${esc(msg)}</p><div class="opts">${opts.map((o,i)=>`<button class="btn" data-act="ans" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`}
+function say(who,msg){const a=document.getElementById('ask');if(!a)return;ASK=null;clearTimeout(sayT);a.innerHTML=`<div class="askc"><small>${esc(who)}</small><p>${esc(msg)}</p></div>`;sayT=setTimeout(()=>{if(!ASK)a.innerHTML=''},4500)}
