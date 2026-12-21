@@ -7,16 +7,25 @@ function fstate(cfg,el){const la=legAt(cfg,el),L=la.L;
  if(la.done)return{la,ph:'done',a:0,pitch:0,spd:0,gp:0,fog:0,sign:1};
  if(!la.inLeg)return{la,ph:'lay',a:0,pitch:0,spd:0,gp:0,fog:0,sign:0,lay:1};
  const s=el-L.start,e=L.end-el;let a=1,pitch=0,spd=0,gp=0,ph='cruise';
- const rollPos=x=>x<20?.06*x:1.2+.94*Math.min(x-20,42)**2/84+Math.max(0,x-62);
- if(s<70){ph=s<20?'taxi':'roll';spd=s<20?.06:.06+.94*ss(20,62,s);gp=rollPos(s)*3;pitch=ss(58,70,s)*8;a=s>62?ss(62,70,s)*.03:0}
- else if(s<480){ph='climb';a=Math.max(.03,ss(62,480,s));pitch=lerp(8,1.5,ss(70,480,s));gp=rollPos(s)*3}
- if(e<540&&e>=70){ph='descent';a=Math.min(a,ss(70,540,e));pitch=-1.2*Math.sin(ss(70,540,e)*Math.PI)}
- if(e<70){ph='land';a=e>62?ss(62,70,e)*.03:0;spd=.05+.9*ss(0,58,e);pitch=ss(60,70,e)*3;gp=-(e*e)/22}
- const fog=(ph==='climb'||ph==='descent')?Math.max(0,1-Math.abs(a-.46)/.1):0;
- return{la,ph,a,pitch,spd,gp,fog,sign:(ph==='cruise'?0:1)}}
+ const rollPos=x=>x<6?.08*x:.48+.92*Math.min(x-6,22)**2/44+Math.max(0,x-28)*.9;
+ if(s<34){ph=s<6?'taxi':'roll';spd=s<6?.08:.08+.92*ss(6,26,s);gp=rollPos(s)*3;pitch=ss(25,32,s)*9;a=s>28?ss(28,34,s)*.04:0}
+ else if(s<190){ph='climb';a=Math.max(.04,ss(28,190,s));pitch=lerp(9,1.5,ss(34,190,s));gp=rollPos(s)*3}
+ if(e<240&&e>=40){ph='descent';a=Math.min(a,ss(40,240,e));pitch=-1.2*Math.sin(ss(40,240,e)*Math.PI)}
+ if(e<40){ph='land';a=e>34?ss(34,40,e)*.04:0;spd=.05+.9*ss(0,32,e);pitch=ss(33,40,e)*3;gp=-(e*e)/14}
+ const fog=(ph==='climb'||ph==='descent')?Math.max(0,1-Math.abs(a-.46)/.08):0;
+ const dir=(hash(L.f+L.t)%2)?1:-1,bump=(u,v,x)=>x>u&&x<v?Math.sin((x-u)/(v-u)*Math.PI):0;
+ let bank=0;
+ if(ph==='climb')bank=dir*20*bump(60,170,s);
+ else if(ph==='cruise'){const P=480,q=(el-L.start)%P;bank=(Math.floor((el-L.start)/P)%2?1:-1)*12*bump(300,400,q)}
+ else if(ph==='descent')bank=-dir*22*bump(150,235,e)+dir*14*bump(60,120,e);
+ const chop=(ph==='climb'?.35*bump(34,190,s):0)+fog*.6+(ph==='descent'?.3:0);
+ return{la,ph,a,pitch,spd,gp,fog,bank,chop,left:e,sign:(ph==='cruise'?0:1)}}
 function outsideFlight(c,x,y,w,h,t,hour,F,cfg){
+ const bk=F.bank||0,bs=(cfg.side==='R'?1:-1);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ if(bk){c.translate(x+w/2,y+h/2+bk*bs*h*.018);c.rotate(-bk*bs*Math.PI/180*.45);const k=1+Math.abs(bk)*.03;c.scale(k,k);c.translate(-(x+w/2),-(y+h/2))}
  const info=drawSky(c,x,y,w,h,hour,{t,seed:7,sx0:.15,sx1:.85,sh:.75,hz:.35,mx:.6,my:.22});const n=info.n;
  const hy=y+h*(lerp(.5,.6,F.a)+F.pitch*.012);
+ if(typeof approachSkyline==='function')approachSkyline(c,x,y,w,h,hy,t,F,cfg,n,info);
  if(F.lay||F.a<.08){airport(c,x,y,w,h,hy,t,F,n,info);}
  else{
   // ground from altitude
@@ -31,6 +40,7 @@ function outsideFlight(c,x,y,w,h,t,hour,F,cfg){
    const hz=c.createLinearGradient(0,hy-h*.04,0,hy+h*.1);hz.addColorStop(0,rgba(info.haze,0));hz.addColorStop(.4,rgba(info.haze,.75*(1-n*.6)));hz.addColorStop(1,rgba(info.haze,0));c.fillStyle=hz;c.fillRect(x,hy-h*.04,w,h*.14);c.restore()}
   if(F.a>.5&&n<.6){c.save();c.globalAlpha=.5*(1-n);band(c,tint(cloudTex(23,.62,512,128,8,2),q8(mix('#ffffff',info.bot,.3))),x,y+h*.08,w,h*.16,t*w*.004,1,4);c.restore()}
  }
+ c.restore();
  if(F.fog>0){c.fillStyle=rgba(mix('#e9edf2','#2a3140',n),F.fog*.92);c.fillRect(x,y,w,h)}
  if(cfg.wing)wing(c,x,y,w,h,cfg.side,n,t,info);
  return info}
