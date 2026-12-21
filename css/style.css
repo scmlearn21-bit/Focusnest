@@ -334,3 +334,5 @@ button{cursor:pointer}
 .c1{left:4%;bottom:10%}.c2{right:4%;bottom:26%}.c3{left:30%;top:14%}.c4{left:4%;bottom:7%}
 .fl2{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.fl2 span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
 .hero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+
+.cust{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600}.cust .txt{width:110px}
