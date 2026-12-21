@@ -6,7 +6,8 @@ function legAt(cfg,el){for(let i=0;i<cfg.legs.length;i++){const L=cfg.legs[i];if
 function fstate(cfg,el){const la=legAt(cfg,el),L=la.L;
  if(la.done)return{la,ph:'done',a:0,pitch:0,spd:0,gp:0,fog:0,sign:1};
  if(!la.inLeg)return{la,ph:'lay',a:0,pitch:0,spd:0,gp:0,fog:0,sign:0,lay:1};
- const s=el-L.start,e=L.end-el;let a=1,pitch=0,spd=0,gp=0,ph='cruise';
+ const s0=el-L.start,BD=36,s=s0-BD,e=L.end-el;let a=1,pitch=0,spd=0,gp=0,ph='cruise';
+ if(s0<BD)return{la,ph:'board',a:0,pitch:0,spd:0,gp:0,fog:0,bank:0,chop:0,left:e,bs:s0,sign:1};
  const rollPos=x=>x<6?.08*x:.48+.92*Math.min(x-6,22)**2/44+Math.max(0,x-28)*.9;
  if(s<34){ph=s<6?'taxi':'roll';spd=s<6?.08:.08+.92*ss(6,26,s);gp=rollPos(s)*3;pitch=ss(25,32,s)*9;a=s>28?ss(28,34,s)*.04:0}
  else if(s<190){ph='climb';a=Math.max(.04,ss(28,190,s));pitch=lerp(9,1.5,ss(34,190,s));gp=rollPos(s)*3}
@@ -19,14 +20,14 @@ function fstate(cfg,el){const la=legAt(cfg,el),L=la.L;
  else if(ph==='cruise'){const P=480,q=(el-L.start)%P;bank=(Math.floor((el-L.start)/P)%2?1:-1)*12*bump(300,400,q)}
  else if(ph==='descent')bank=-dir*22*bump(150,235,e)+dir*14*bump(60,120,e);
  const chop=(ph==='climb'?.35*bump(34,190,s):0)+fog*.6+(ph==='descent'?.3:0);
- return{la,ph,a,pitch,spd,gp,fog,bank,chop,left:e,sign:(ph==='cruise'?0:1)}}
+ return{la,ph,a,pitch,spd,gp,fog,bank,chop,left:e,bs:s0,sign:(ph==='cruise'?0:1)}}
 function outsideFlight(c,x,y,w,h,t,hour,F,cfg){
  const bk=F.bank||0,bs=(cfg.side==='R'?1:-1);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
  if(bk){c.translate(x+w/2,y+h/2+bk*bs*h*.018);c.rotate(-bk*bs*Math.PI/180*.45);const k=1+Math.abs(bk)*.03;c.scale(k,k);c.translate(-(x+w/2),-(y+h/2))}
  const info=drawSky(c,x,y,w,h,hour,{t,seed:7,sx0:.15,sx1:.85,sh:.75,hz:.35,mx:.6,my:.22});const n=info.n;
  const hy=y+h*(lerp(.5,.6,F.a)+F.pitch*.012);
  if(typeof approachSkyline==='function')approachSkyline(c,x,y,w,h,hy,t,F,cfg,n,info);
- if(F.lay||F.a<.08){airport(c,x,y,w,h,hy,t,F,n,info);}
+ if(F.lay||F.ph==='board'||F.a<.08){airport(c,x,y,w,h,hy,t,F,n,info);}
  else{
   // ground from altitude
   const ga=1-ss(.3,.62,F.a);
