@@ -9,18 +9,16 @@
 <meta name="claude:search" content="Focusnest is a themed study timer where each focus session is a place: book a flight with seat map, boarding pass, takeoff and a food cart in the aisle, ride a subway line stop by stop, watch a city skyline light up, stay in a hotel in eight cities, sit by a rainy or snowy window, spend a beach day or study in a café. Breaks arrive as in-world events. It works like a Pomodoro or Forest-style focus app with animated scenes.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Schibsted+Grotesk:wght@400;500;600;700&family=VT323&family=Permanent+Marker&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
-
 <div id="app">
-<p style="padding:24px;font-family:Georgia,serif;font-size:22px">
-Loading Focusnest…
-</p>
+  <p style="padding:24px;font-family:Georgia,serif;font-size:22px">
+    Loading Focusnest…
+  </p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -34,12 +32,14 @@ Loading Focusnest…
 <script src="js/cafe.js"></script>
 <script src="js/hotel.js"></script>
 <script src="js/extras.js"></script>
-<script src="js/experience-3d-upgrade.js"></script>
-<!-- Experience graphics enhancement -->
-<script src="js/Focusnest-experience-graphics.js"></script>
+
+<!-- Three.js library -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<!-- Focusnest 3D environments -->
+<script src="js/Focusnest-threejs-environments.js"></script>
 
 <script src="js/account.js"></script>
 <script src="js/app.js"></script>
-
 </body>
 </html>
