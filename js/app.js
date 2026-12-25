@@ -225,7 +225,7 @@ const ACT={
  dd2:()=>{const d=$('#dd');d.classList.add('open');scrollTo({top:0,behavior:'smooth'});requestAnimationFrame(after)},
  ud:()=>{const d=$('#ud');d&&d.classList.toggle('open')},
  authin:()=>authModal('in'),authup:()=>authModal('up'),mclose:()=>closeModal(),
- signin:()=>doAuth('in'),signup:()=>doAuth('up'),
+ signin:()=>doAuth(),authreset:()=>{const e=$('#a_email').value.trim();closeModal();EraAccount.start('reset',e)},
  google:()=>{if(SB)SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})},
  signout:()=>{if(SB)SB.auth.signOut();USER=null;render()},
  wx:b=>{if(!S)return;S.cfg.weather=b.dataset.v;startSound('window',S.cfg);lastHud=-1}
